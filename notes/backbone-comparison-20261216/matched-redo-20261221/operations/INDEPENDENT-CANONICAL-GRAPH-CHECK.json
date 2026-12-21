@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "recorded_at": 1797837766.4978898,
+  "graph_complete_sha256": "af68a9a3230fc1f05a105e1d57f02200129879c0bea5097c9094cf0feb0201ed",
+  "source_rows": 4222290,
+  "forward_rows": 2111145,
+  "inverse_rows": 2111145,
+  "forward_relation_count": 312,
+  "forward_index_dtype": "int64",
+  "forward_index_sha256": "926ee0fa9eef53dc2d8c10c6ee2d7852e6d90284de389da24b9b8f69a10b8a75",
+  "exact_inverse_multiset_equal": true,
+  "duplicate_rows_forward": 0,
+  "positive_direction_presentations_250epochs": 1055572500,
+  "no_graph_mutation": true
+}

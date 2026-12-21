@@ -1,0 +1,8 @@
+{
+  "synthetic_cpu_only": true,
+  "original_factor_values_exact": true,
+  "three_epoch_order_rng_exact": true,
+  "common_shared_layer_values_exact": true,
+  "post_constructor_cpu_rng_exact": true,
+  "shared_tensors": 29
+}

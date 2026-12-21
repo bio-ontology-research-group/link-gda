@@ -1,0 +1,68 @@
+{
+  "design": "LMPNN-linked source-recipe adaptation with equal positive row exposure and downstream controls",
+  "test_access": false,
+  "new_complex": false,
+  "launchable": false,
+  "rows": [
+    {
+      "id": "rescal-main-PFS-fold0-seed0-e250-pt1031000-q20000-source-v3",
+      "backbone": "rescal",
+      "batch_size": 512,
+      "steps_per_epoch": 4124,
+      "epochs": 250,
+      "pretrain_updates": 1031000,
+      "input_row_presentations": 527786250,
+      "positive_presentations": 1055572500,
+      "query_updates": 20000,
+      "reviewed": false
+    },
+    {
+      "id": "transe-main-PFS-fold0-seed0-e250-pt4123500-q20000-source-v3",
+      "backbone": "transe",
+      "batch_size": 128,
+      "steps_per_epoch": 16494,
+      "epochs": 250,
+      "pretrain_updates": 4123500,
+      "input_row_presentations": 527786250,
+      "positive_presentations": 1055572500,
+      "query_updates": 20000,
+      "reviewed": false
+    },
+    {
+      "id": "distmult-main-PFS-fold0-seed0-e250-pt515500-q20000-source-v3",
+      "backbone": "distmult",
+      "batch_size": 1024,
+      "steps_per_epoch": 2062,
+      "epochs": 250,
+      "pretrain_updates": 515500,
+      "input_row_presentations": 527786250,
+      "positive_presentations": 1055572500,
+      "query_updates": 20000,
+      "reviewed": false
+    },
+    {
+      "id": "conve-main-PFS-fold0-seed0-e250-pt515500-q20000-source-v3",
+      "backbone": "conve",
+      "batch_size": 1024,
+      "steps_per_epoch": 2062,
+      "epochs": 250,
+      "pretrain_updates": 515500,
+      "input_row_presentations": 527786250,
+      "positive_presentations": 1055572500,
+      "query_updates": 20000,
+      "reviewed": false
+    },
+    {
+      "id": "rotate-main-PFS-fold0-seed0-e250-pt4123500-q20000-source-v3",
+      "backbone": "rotate",
+      "batch_size": 128,
+      "steps_per_epoch": 16494,
+      "epochs": 250,
+      "pretrain_updates": 4123500,
+      "input_row_presentations": 527786250,
+      "positive_presentations": 1055572500,
+      "query_updates": 20000,
+      "reviewed": false
+    }
+  ]
+}

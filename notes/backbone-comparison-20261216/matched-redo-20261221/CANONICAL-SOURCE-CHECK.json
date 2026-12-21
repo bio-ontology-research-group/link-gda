@@ -1,0 +1,34 @@
+{
+  "synthetic_cpu_only": true,
+  "checks": [
+    {
+      "backbone": "rescal",
+      "source_direction_loss_and_gradients": true,
+      "finite_gradients": true
+    },
+    {
+      "backbone": "transe",
+      "source_direction_loss_and_gradients": true,
+      "finite_gradients": true
+    },
+    {
+      "backbone": "distmult",
+      "source_direction_loss_and_gradients": true,
+      "finite_gradients": true
+    },
+    {
+      "backbone": "conve",
+      "source_direction_loss_and_gradients": true,
+      "finite_gradients": true
+    },
+    {
+      "backbone": "rotate",
+      "source_direction_loss_and_gradients": true,
+      "finite_gradients": true
+    }
+  ],
+  "mirrored_directional_task_coverage_exactly_once": true,
+  "compact_rescal_transpose_and_gradient": true,
+  "negative_sampling_does_not_perturb_graph_order": true,
+  "order_stream_resume_exact": true
+}

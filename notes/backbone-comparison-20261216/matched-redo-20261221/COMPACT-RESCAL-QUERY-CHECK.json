@@ -1,0 +1,6 @@
+{
+  "synthetic_cpu_only": true,
+  "compact_rescal_singleton_query_train_forward_backward": true,
+  "inverse_role_query_gradient_tied": true,
+  "test_access": false
+}

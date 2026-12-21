@@ -1,0 +1,78 @@
+{
+  "status": "PASS_HELD_NOT_LAUNCHABLE",
+  "recorded_at": 1797837935.6303427,
+  "configurations": [
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/conve-main-PFS-fold0-seed0-e250-pt515500-q20000-source-v3/pretrain.json",
+      "sha256": "4dea1a23811d1b5c356c8331f10ea750ef3ab6214212935407aa45acd5364375",
+      "phase": "pretrain",
+      "model": "conve",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/conve-main-PFS-fold0-seed0-e250-pt515500-q20000-source-v3/query.json",
+      "sha256": "60c33b5d59719126882293b7d207bf10509a27c5989f5312e649c69ea7612965",
+      "phase": "query",
+      "model": "conve",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/distmult-main-PFS-fold0-seed0-e250-pt515500-q20000-source-v3/pretrain.json",
+      "sha256": "e5bed50fa61bb819f44d92c4d201541136e500dd92563ea4c6100f6c15d2d998",
+      "phase": "pretrain",
+      "model": "distmult",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/distmult-main-PFS-fold0-seed0-e250-pt515500-q20000-source-v3/query.json",
+      "sha256": "2521fc110b7b29772869b35189091ae638f6e1c379d58ba46e3d62502ff0639d",
+      "phase": "query",
+      "model": "distmult",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/rescal-main-PFS-fold0-seed0-e250-pt1031000-q20000-source-v3/pretrain.json",
+      "sha256": "dfb530bf94080f9699860aec22f7a65b63ef28710243bb9fc95fc282892c782b",
+      "phase": "pretrain",
+      "model": "rescal",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/rescal-main-PFS-fold0-seed0-e250-pt1031000-q20000-source-v3/query.json",
+      "sha256": "4643ee1e4c25f25463ca1969ada6ef8b1ef9448dcd7588091a2a226865ef7480",
+      "phase": "query",
+      "model": "rescal",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/rotate-main-PFS-fold0-seed0-e250-pt4123500-q20000-source-v3/pretrain.json",
+      "sha256": "3b835888e4faf6c78338f83d023e9d026739e02a9e5b1954bb8cbc21bec9fd2a",
+      "phase": "pretrain",
+      "model": "rotate",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/rotate-main-PFS-fold0-seed0-e250-pt4123500-q20000-source-v3/query.json",
+      "sha256": "95436f1726a1feaee8e8573dbfe7d9527d41ebf1d360fdcc39a40c15416953f6",
+      "phase": "query",
+      "model": "rotate",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/transe-main-PFS-fold0-seed0-e250-pt4123500-q20000-source-v3/pretrain.json",
+      "sha256": "4eb63167327c0d8430c08d85d72b4f1462cc3ec2556f0f9773e726ff78f00529",
+      "phase": "pretrain",
+      "model": "transe",
+      "source_pins_verified": 29
+    },
+    {
+      "path": "notes/backbone-comparison-20261216/matched-redo-20261221/held-configs-03/transe-main-PFS-fold0-seed0-e250-pt4123500-q20000-source-v3/query.json",
+      "sha256": "72d2af050351e88c91cba6ffee188af3506401252afe33cb4294956c17cc7137",
+      "phase": "query",
+      "model": "transe",
+      "source_pins_verified": 29
+    }
+  ],
+  "independent_view_proof": "operations/INDEPENDENT-CANONICAL-GRAPH-CHECK.json",
+  "note": "Final source commit and focused Opus disposition still required."
+}

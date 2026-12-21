@@ -106,6 +106,10 @@ def ce_loss(model, triples, chunk):
 
 def run(config_path, output, pause_at_step=None):
     config = json.loads(Path(config_path).read_text())
+    source_exposure = config.get('comparison_design') == 'lmpnn-source-recipes-equal-positive-exposure-v1'
+    if source_exposure:
+        from matched_controls import validate_source_exposure_schedule
+        validate_source_exposure_schedule(config)
     assert config['format'] == 'kg-backbone-pilot-v1' and config['recipe_reviewed'] is True
     assert config['seed'] == 0 and config['scope']['fold'] == (0 if config['scope']['cohort'] == 'main' else 'excluded') and config['scope']['taxonomy_mode'] == 'original'
     assert config['phase'] in ('pretrain', 'query') and config['test_access'] is False
@@ -115,7 +119,8 @@ def run(config_path, output, pause_at_step=None):
         assert config['objective'] in ('one-vs-all-cross-entropy', 'source-one-vs-all', 'source-negative-sampling')
         assert config['regularizer'] in ('none', 'l2', 'n3') and config['regularization_weight'] >= 0 and config['learning_rate'] > 0
     else:
-        assert config['conve_query_batchnorm'] == 'fixed-pretraining-running-statistics-affine-trainable'
+        expected_bn = 'fixed-pretraining-running-statistics-no-affine' if config['backbone'].get('conve_variant') == 'lmpnn-libkge-feature800-separate-bias' else 'fixed-pretraining-running-statistics-affine-trainable'
+        assert config['conve_query_batchnorm'] == expected_bn
         assert config['query_backbone_parameters'] == 'trainable'
     assert os.environ.get('PYTHONHASHSEED') == '0' and os.environ.get('CUBLAS_WORKSPACE_CONFIG') == ':4096:8'
     torch.use_deterministic_algorithms(True)
@@ -178,10 +183,33 @@ def run(config_path, output, pause_at_step=None):
     torch.manual_seed(0)
     torch.cuda.manual_seed_all(0)
     phase = config['phase']
+    data_order_generator = None
+    training_indices = None
+    training_size = None
     specification = config['backbone']
     if phase == 'pretrain':
         model = Backbone(**specification).to(device)
         graph = np.load(Path(config['graph_dir']) / 'triples.npy', mmap_mode='r')
+        if source_exposure:
+            assert len(graph) == config.get('source_graph_triples', config['training_triples'])
+            if config.get('canonical_source_rows', False):
+                from matched_controls import canonical_relation_view, canonical_row_indices, canonical_view_record
+                vocabulary = json.loads((Path(config['graph_dir']) / 'vocabulary.json').read_text())
+                forward_roles, canonical_ids, inverse_flags = canonical_relation_view(vocabulary['relations'])
+                assert forward_roles == config['source_forward_relation_ids']
+                if model.name == 'rescal':
+                    assert canonical_ids == specification['rescal_canonical_ids'] and inverse_flags == specification['rescal_inverse_flags']
+                training_indices = canonical_row_indices(graph, forward_roles)
+                assert len(training_indices) == config['training_triples']
+                if not config.get('synthetic_cpu_check', False):
+                    observed_view = canonical_view_record(graph, vocabulary['relations'])
+                    assert all(config['canonical_view'][key] == value for key, value in observed_view.items())
+                    assert config['canonical_view']['mirrored_multiset_exact'] is True
+            from matched_controls import reference_factor_controls, graph_generator
+            common = reference_factor_controls(specification['entities'], specification['relations'])
+            data_order_generator = graph_generator(common['order_rng'])
+            del common
+        training_size = len(training_indices) if training_indices is not None else len(graph)
         model.pretraining_mode = True
         optimizer_class = {'Adagrad': torch.optim.Adagrad, 'Adam': torch.optim.Adam}[config.get('optimizer', 'Adagrad')]
         optimizer = optimizer_class(model.parameters(), lr=config['learning_rate'])
@@ -202,6 +230,13 @@ def run(config_path, output, pause_at_step=None):
         assert config['scope']['cohort'] == config['bank_spec']['cohort'] and config['scope']['fold'] == config['bank_spec']['fold']
         assert specification['entities'] == config['bank_spec']['entity_count']
         model = BackboneQueryModel(specification, initial['model'], bank['hp_ids'], device, config['temperature'])
+        if source_exposure:
+            from matched_controls import reference_query_controls, install_shared_layer
+            common = reference_query_controls(specification['entities'], specification['relations'])
+            install_shared_layer(model.layer, common['shared_layer'])
+            torch.set_rng_state(common['cpu_rng'])
+            torch.cuda.manual_seed_all(0)
+            del common
         optimizer = torch.optim.AdamW(model.parameters(), lr=config['learning_rate'], weight_decay=config['weight_decay'])
         sampler = Sampler(bank, config['mixture'], 0)
         assert sampler.ontology_slots == 96
@@ -227,6 +262,8 @@ def run(config_path, output, pause_at_step=None):
                  'rng': random_state(), 'sampler': sampler.state() if sampler else None, 'step': step,
                  'position': position, 'order': order, 'curve': curve, 'log_bytes': log.stat().st_size if log.exists() else 0,
                  'log_sha256': sha(log) if log.exists() else hashlib.sha256(b'').hexdigest()}
+        if source_exposure:
+            state['data_order_rng'] = data_order_generator.get_state() if data_order_generator is not None else None
         checkpoint_path = output / 'checkpoints' / ('state-%07d-%d.pt' % (step, time.time_ns()))
         checkpoint_path.parent.mkdir(exist_ok=True)
         atomic_checkpoint(checkpoint_path, state)
@@ -241,6 +278,8 @@ def run(config_path, output, pause_at_step=None):
         model.load_state_dict(state['model'], strict=True)
         optimizer.load_state_dict(state['optimizer'])
         step, position, order, curve = (state[key] for key in ('step', 'position', 'order', 'curve'))
+        if source_exposure and data_order_generator is not None:
+            data_order_generator.set_state(state['data_order_rng'])
         if sampler:
             sampler.restore(state['sampler'])
         restore_random(state['rng'])
@@ -256,6 +295,8 @@ def run(config_path, output, pause_at_step=None):
                 os.fsync(stream.fileno())
             os.replace(temporary, log)
         restored = {'model': {key: value.detach().cpu() for key, value in model.state_dict().items()}, 'optimizer': to_cpu(optimizer.state_dict()), 'sampler': sampler.state() if sampler else None, 'order': order, 'position': position, 'curve': curve}
+        if source_exposure:
+            restored['data_order_rng'] = data_order_generator.get_state() if data_order_generator is not None else None
         expected = {key: state[key] for key in restored}
         proof = compare(expected, restored)
         assert proof['exact']
@@ -293,12 +334,13 @@ def run(config_path, output, pause_at_step=None):
         model.train()
         optimizer.zero_grad(set_to_none=True)
         if phase == 'pretrain':
-            if order is None or position == len(graph):
-                order, position = torch.randperm(len(graph)), 0
+            if order is None or position == training_size:
+                order, position = torch.randperm(training_size, generator=data_order_generator), 0
             indices = order[position:position + config['batch_size']]
-            triples = torch.as_tensor(np.array(graph[indices.numpy()], copy=True), device=device, dtype=torch.long)
+            selected = training_indices[indices.numpy()] if training_indices is not None else indices.numpy()
+            triples = torch.as_tensor(np.array(graph[selected], copy=True), device=device, dtype=torch.long)
             fit = ce_loss(model, triples, config['candidate_chunk']) if config['objective'] == 'one-vs-all-cross-entropy' else source_loss(model, triples, config)
-            regularization = model.regularization(triples, config['regularizer'], config.get('factor_regularization_weights'), config.get('regularization_mode', 'batch_occurrence')) * config['regularization_weight']
+            regularization = model.regularization(triples, config['regularizer'], config.get('factor_regularization_weights'), config.get('regularization_mode', 'batch_occurrence'), config.get('source_reciprocal', False)) * config['regularization_weight']
             loss = fit + regularization
             position += len(indices)
         else:
