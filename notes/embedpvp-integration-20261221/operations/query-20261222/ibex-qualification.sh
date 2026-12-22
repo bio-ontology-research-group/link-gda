@@ -1,5 +1,4 @@
 #!/bin/bash
-#SBATCH --partition=gpu
 #SBATCH --constraint=[v100|a100]
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
